@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "policy_version": "2026-09-10",
+  "assets": [
+    {
+      "id": "three-0.150.1",
+      "status": "in-use",
+      "third_party": true,
+      "category": "runtime-code",
+      "display_name": "three.js",
+      "author": "three.js authors",
+      "source_url": "https://www.npmjs.com/package/three/v/0.150.1",
+      "source_version": "0.150.1 / REVISION 150 (UMD)",
+      "license": "MIT",
+      "license_evidence": "vendor/three-LICENSE.txt",
+      "reviewed_at": "2026-09-10",
+      "commercial_use": true,
+      "modification": true,
+      "redistribution": "allowed with MIT notice",
+      "attribution": "Copyright © 2010-2023 three.js authors",
+      "notes": "UMD 빌드를 vendor 로 고정한다 — UMD 는 r160 에서 제거됐고 CDN 은 쓰지 않는다.",
+      "files": [
+        {
+          "path": "vendor/three.min.js",
+          "role": "vendored UMD runtime",
+          "hash_mode": "text-lf",
+          "sha256": "72c8a8302444fb39cb8e04be1f556b2fdca798e606a99b4b37c8cfe3e3ee3272"
+        },
+        {
+          "path": "vendor/three-LICENSE.txt",
+          "role": "license evidence",
+          "hash_mode": "text-lf",
+          "sha256": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d"
+        },
+        {
+          "path": "src/rounded-box.js",
+          "role": "classic-script adapter derived from the r150 RoundedBoxGeometry addon",
+          "source_url": "https://github.com/mrdoob/three.js/blob/r150/examples/jsm/geometries/RoundedBoxGeometry.js",
+          "hash_mode": "text-lf",
+          "sha256": "27992025411338301cc099ee99436a6f95e4d949d776c52aa2ea6d657d308ab2"
+        }
+      ]
+    }
+  ]
+}

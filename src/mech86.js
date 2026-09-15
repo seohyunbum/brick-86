@@ -230,7 +230,8 @@
    * 한 프레임 갱신.
    * @param {THREE.Object3D} mech build() 결과
    * @param {number} dt
-   * @param {object} p { speed(전진 속도, 유닛/초), cadence(초당 걸음), stride, groundY, turretYaw, crouch }
+   * @param {object} p { speed, cadence, stride, groundY, turretYaw, crouch, limp }
+   *   limp: 0~1. 앞왼다리가 상했다는 뜻 — 그 다리는 짧게 딛고, 몸은 그쪽으로 주저앉는다.
    */
   function update(mech, dt, p) {
     const r = mech.userData.rig;
@@ -252,7 +253,9 @@
     for (let i = 0; i < r.legs.length; i++) {
       const leg = r.legs[i];
       const phase = M.gaitPhase(r.phase, 1, leg.phase);
-      M.footCycle(foot, phase, stride, 1.15, DUTY);
+      // 상한 다리는 보폭과 들어올림이 줄어 한 박자 절뚝인다
+      const hurt = (p.limp && leg.id === 'FL') ? p.limp : 0;
+      M.footCycle(foot, phase, stride * (1 - hurt * 0.55), 1.15 * (1 - hurt * 0.7), DUTY);
       // 서 있을 때는 발을 흔들지 않는다(보폭 0 → 제자리)
       leg.lastContact = leg.contact;
       leg.contact = speed > 0.05 ? foot.contact : 1;
@@ -276,9 +279,12 @@
     // ----- 몸통: 짚은 다리 쪽으로 무게가 쏠리고, 새로 닿을 때마다 살짝 주저앉는다
     const walking = speed > 0.05 ? 1 : 0;
     const impact = touchdown > 0 ? -0.16 * touchdown : 0;
-    const bobTarget = walking * (Math.sin(r.phase * Math.PI * 2 * 2) * 0.1) + impact - (p.crouch || 0) * 1.9;
+    const bobTarget = walking * (Math.sin(r.phase * Math.PI * 2 * 2) * 0.1) + impact
+      - (p.crouch || 0) * 1.9 - (p.limp || 0) * (r.legs[0].contact ? 0.35 : 0);
     r.bob.update(bobTarget, dt);
-    r.roll.update(walking * rollTorque * 0.022 + (p.bank || 0), dt);
+    // 절뚝일 때는 상한 다리가 땅에 닿는 동안 몸이 그쪽으로 기운다
+    const limpRoll = (p.limp || 0) * (r.legs[0].contact ? -0.055 : 0.02);
+    r.roll.update(walking * rollTorque * 0.022 + (p.bank || 0) + limpRoll, dt);
     // 가속하면 앞으로 기울고 멈추면 뒤로 되돌아온다 — 관성이 보이는 부분
     const accel = (speed - r.lastSpeed) / Math.max(dt, 1e-4);
     r.lastSpeed = speed;

@@ -32,7 +32,7 @@
     this.mech = story.mech;
     this.input = new L.Input(canvas);
     this.sfx = new L.Sfx();
-    this.weapons = W.attach(this.mech, story.scene, {});
+    this.weapons = story.weapons;      // 단편이 붙여 둔 칼·예광탄 리그를 같이 쓴다
     this.legion = new L.Legion(story.scene, story.burst, { cap: 10, rng: L.RNG.mulberry32(4386) });
     this.hud = new L.PilotHUD();
 

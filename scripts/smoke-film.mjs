@@ -40,7 +40,9 @@ await page.screenshot({ path: resolve(outDir, '00-intro.png') });
 await page.click('#btn-start');
 
 const shots = await page.evaluate(() => window.LEGO.Story86.SHOTS.map((s) => ({ id: s.id, dur: s.dur })));
-if (shots.length !== 6) failures.push(`컷 수가 6개가 아니다: ${shots.length}`);
+if (shots.length < 10) failures.push(`1화 컷 수가 너무 적다: ${shots.length}`);
+const totalDur = shots.reduce((sum, s) => sum + s.dur, 0);
+if (totalDur < 120) failures.push(`1화 길이가 너무 짧다: ${totalDur}초`);
 
 let at = 0;
 let worstCalls = 0;
@@ -76,7 +78,18 @@ if (worstCalls > MAX_DRAWCALLS) failures.push(`드로우콜 예산 초과: ${wor
 if (worstTris > MAX_TRIANGLES) failures.push(`삼각형 예산 초과: ${worstTris} > ${MAX_TRIANGLES}`);
 
 // 발이 미끄러지지 않는가 — 접지 중인 발은 세계 좌표에서 제자리에 있어야 한다
-await page.evaluate(() => { const a = window.BRICK_STORY; a.seek(38); a.play(); });
+// 보행 검사는 행군 컷 한가운데에서 한다(컷 구성이 바뀌어도 대본에서 찾아 쓴다)
+await page.evaluate(() => {
+  const shots = window.LEGO.Story86.SHOTS;
+  let at = 0;
+  for (const shot of shots) {
+    if (shot.id === 'march') break;
+    at += shot.dur;
+  }
+  const a = window.BRICK_STORY;
+  a.seek(at + 6);
+  a.play();
+});
 await page.waitForTimeout(1200);
 const slide = await page.evaluate(async () => {
   const a = window.BRICK_STORY;
@@ -142,5 +155,5 @@ if (failures.length) {
   for (const f of failures) console.error(' - ' + f);
   process.exit(1);
 }
-console.log(`단편 스모크 통과: 컷 ${shots.length}개, 최대 드로우콜 ${worstCalls}/${MAX_DRAWCALLS}, ` +
+console.log(`단편 스모크 통과: 컷 ${shots.length}개 ${totalDur}초, 최대 드로우콜 ${worstCalls}/${MAX_DRAWCALLS}, ` +
   `삼각형 ${worstTris}/${MAX_TRIANGLES}, 접지 발 미끄러짐 ${(slide.median * 100).toFixed(1)}%`);

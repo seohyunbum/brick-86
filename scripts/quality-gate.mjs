@@ -66,8 +66,9 @@ if (/\b(fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon)\b/u.test(runtimeC
 const order = [
   './vendor/three.min.js', './src/rounded-box.js', './src/bricks.js', './src/storage.js',
   './src/minifig.js', './src/rng.js', './src/motion.js', './src/cel.js', './src/mech86.js',
-  './src/story-set.js', './src/story86.js', './src/mech-weapons.js', './src/legion.js',
-  './src/audio.js', './src/input.js', './src/pilot-hud.js', './src/pilot.js', './src/story-app.js',
+  './src/mech-weapons.js', './src/story-set.js', './src/story-script.js', './src/story-acts.js',
+  './src/story86.js', './src/legion.js', './src/audio.js', './src/input.js',
+  './src/pilot-hud.js', './src/pilot.js', './src/story-app.js',
 ];
 let previous = -1;
 for (const path of order) {
@@ -91,6 +92,11 @@ if (rawColorCount > RAW_COLOR_CAP) {
   fail(`팔레트 밖 직접 색상 증가: ${rawColorCount} > ${RAW_COLOR_CAP} — src/bricks.js 의 COLORS 에 이름을 붙여 쓴다`);
 }
 
+// 대본은 story-script.js 한 곳에만 있어야 한다(연출·배우 모듈에 컷 표가 복제되면 막는다)
+if (/SHOTS\s*=\s*\[/u.test(read('src/story86.js')) || /SHOTS\s*=\s*\[/u.test(read('src/story-acts.js'))) {
+  fail('컷 표(SHOTS)가 story-script.js 밖에 복제됐다 — 대본 정본은 한 곳이어야 한다');
+}
+
 // ---------------------------------------------------------------- 4) 안전 계약
 // 상대는 무인 기계뿐이다. 미니피그(사람)를 표적 코드가 만지면 막는다.
 const legionCode = read('src/legion.js');
@@ -105,8 +111,9 @@ if (!read('src/mech86.js').includes('flashTimer')) fail('총구 섬광이 1회�
 
 // ---------------------------------------------------------------- 5) 모듈 크기 래칫
 const lineLimit = {
-  'src/motion.js': 215, 'src/cel.js': 280, 'src/mech86.js': 345, 'src/story-set.js': 400,
-  'src/story86.js': 510, 'src/story-app.js': 245, 'src/mech-weapons.js': 195,
+  'src/motion.js': 215, 'src/cel.js': 280, 'src/mech86.js': 350, 'src/story-set.js': 440,
+  'src/story-script.js': 160, 'src/story-acts.js': 470, 'src/story86.js': 285,
+  'src/story-app.js': 245, 'src/mech-weapons.js': 195,
   'src/legion.js': 245, 'src/pilot.js': 335, 'src/pilot-hud.js': 100, 'src/input.js': 205,
 };
 for (const [path, limit] of Object.entries(lineLimit)) {

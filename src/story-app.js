@@ -139,7 +139,7 @@
     this._title.classList.add('hidden');
     this._caption.textContent = '';
     document.body.classList.add('mode-pilot');
-    this._playMode.textContent = '🎬 단편으로 돌아가기';
+    this._playMode.textContent = '🎬 1화로 돌아가기';
     this.pilot.enter();
   };
 

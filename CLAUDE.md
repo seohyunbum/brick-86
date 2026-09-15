@@ -25,14 +25,17 @@
 | `minifig.js` | 미니피그 조립기 |
 | `mech86.js` | 86호기 리그와 절차적 보행 |
 | `mech-weapons.js` | 칼 리그와 예광탄 풀 |
-| `story-set.js` | 단편 세트·소품·배우 동작 (순수 팩토리) |
-| `story86.js` | 대본(6컷)과 연출 |
-| `story-app.js` | 재생기 + 단편 ↔ 조종 모드 전환 (지휘자) |
+| `story-set.js` | 세트·소품·미니피그 동작 (순수 팩토리) |
+| `story-script.js` | **대본 정본** — 컷 순서·길이·카메라·자막. 이야기를 고치면 여기만 고친다 |
+| `story-acts.js` | 컷마다 배우를 세우고(stage) 움직인다(act) |
+| `story86.js` | 연출부 — 세트 조립·시간·컷 전환·카메라·자막 |
+| `story-app.js` | 재생기 + 1화 ↔ 조종 모드 전환 (지휘자) |
 | `legion.js` | 스크랩 군단 유닛 풀·추격·웨이브 |
 | `pilot.js` / `pilot-hud.js` | 조종 규칙 / HUD DOM |
 | `input.js` · `audio.js` · `storage.js` · `rng.js` | 입력·소리·저장·난수 |
 
 - 새 파일은 `index.html` 의 `<script>` 순서에 넣는다(의존 파일이 먼저). 게이트가 순서를 검사한다.
+- 컷 표(`SHOTS`)는 `story-script.js` 에만 둔다. 연출·배우 모듈에 복제하면 게이트가 막는다.
 - 메시 생성은 **순수 팩토리**로 (부수효과 금지). 시간을 굴리는 쪽과 만드는 쪽을 섞지 않는다.
 - 모듈 크기 래칫이 `scripts/quality-gate.mjs` 에 있다. 늘리기 전에 먼저 쪼갠다.
 
@@ -77,7 +80,7 @@
 ```bash
 npm ci
 npm run verify:static   # 실행 계약·모듈 순서·색·안전·출처·예산
-npm run smoke:film      # 단편 6컷: 콘솔 오류 0, 자막, 예산, 발 미끄러짐, 접근성 토글
+npm run smoke:film      # 1화 전체: 콘솔 오류 0, 컷마다 자막, 예산, 발 미끄러짐, 접근성 토글
 npm run smoke:pilot     # 조종 모드: 전투, 큰 기계, 게임오버 없음, 예산, 단편 복귀
 npm run verify          # 위 셋 전부
 ```

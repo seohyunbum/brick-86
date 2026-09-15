@@ -77,17 +77,52 @@
   }
 
   /** 도시를 감싼 성벽과 문 — 2장의 카메라가 올라서는 자리 */
+  /**
+   * 도시를 감싼 성벽. 가운데에 86호기가 드나드는 성문이 있고, 문짝 둘은 옆으로 열린다.
+   * @returns {{group, doors, open}} open(0~1) 을 부르면 문이 그만큼 열린다.
+   */
   function wall(scene) {
     const g = new THREE.Group();
-    const body = new THREE.Mesh(L.box(320, 10, 4), Cel.toon(C.cineSteel));
-    body.position.set(0, 5, -120);
-    body.castShadow = true;
-    body.receiveShadow = true;
-    g.add(body);
-    const cap = new THREE.Mesh(L.box(320, 0.8, 5.6), Cel.toon(C.darkGray));
-    cap.position.set(0, 10.4, -120);
-    g.add(cap);
+    const GAP = 18;          // 성문 폭
+    const SEG = (320 - GAP) / 2;
+    for (const side of [-1, 1]) {
+      const body = new THREE.Mesh(L.box(SEG, 10, 4), Cel.toon(C.cineSteel));
+      body.position.set(side * (GAP / 2 + SEG / 2), 5, -120);
+      body.castShadow = true;
+      body.receiveShadow = true;
+      g.add(body);
+      const cap = new THREE.Mesh(L.box(SEG, 0.8, 5.6), Cel.toon(C.darkGray));
+      cap.position.set(side * (GAP / 2 + SEG / 2), 10.4, -120);
+      g.add(cap);
+      // 성문 기둥
+      const jamb = new THREE.Mesh(L.box(2.4, 12, 6), Cel.toon(C.lightGray));
+      jamb.position.set(side * (GAP / 2 + 1.2), 6, -120);
+      jamb.castShadow = true;
+      g.add(jamb);
+    }
+    // 성문 위를 잇는 상인방 — 문이 열려도 벽이 끊겨 보이지 않는다
+    const lintel = new THREE.Mesh(L.box(GAP + 6, 2.6, 4.4), Cel.toon(C.cineSteel));
+    lintel.position.set(0, 10.6, -120);
+    g.add(lintel);
+
+    // 문짝 둘: 각각 바깥쪽으로 미끄러진다
+    const doors = [];
+    for (const side of [-1, 1]) {
+      const door = new THREE.Mesh(L.box(GAP / 2 + 0.4, 9.2, 1.6), Cel.toon(C.darkBlue));
+      door.castShadow = true;
+      door.userData.closedX = side * (GAP / 4);
+      door.userData.openX = side * (GAP / 4 + GAP / 2 + 0.6);
+      door.position.set(door.userData.closedX, 4.6, -120);
+      // 문짝 줄무늬(경고선) — 문이라는 걸 한눈에
+      const stripe = new THREE.Mesh(L.box(GAP / 2 + 0.5, 0.8, 1.8), Cel.toon(C.yellow));
+      stripe.position.y = 2.4;
+      door.add(stripe);
+      g.add(door);
+      doors.push(door);
+    }
+
     for (let i = -5; i <= 5; i++) {
+      if (i === 0) continue;                       // 성문 자리에는 기둥을 세우지 않는다
       const pylon = new THREE.Mesh(L.box(4.5, 13, 6), Cel.toon(C.lightGray));
       pylon.position.set(i * 30, 6.5, -120);
       pylon.castShadow = true;
@@ -97,10 +132,18 @@
       lamp.userData.noOutline = true;
       g.add(lamp);
     }
-    g.matrixAutoUpdate = false;
-    g.updateMatrix();
     scene.add(g);
-    return g;
+
+    /** @param {number} amount 0 = 닫힘, 1 = 활짝 */
+    function open(amount) {
+      const a = amount < 0 ? 0 : amount > 1 ? 1 : amount;
+      for (let i = 0; i < doors.length; i++) {
+        const d = doors[i];
+        d.position.x = d.userData.closedX + (d.userData.openX - d.userData.closedX) * a;
+      }
+    }
+    open(0);
+    return { group: g, doors, open };
   }
 
   /** 격납고 — 3장의 무대 */

@@ -6,6 +6,7 @@
  *   - 장갑이 다 닳아도 게임오버가 아니라 수리 후 계속된다
  *   - 실제 렌더 패스가 드로우콜/삼각형 예산 안에 있다
  *   - 단편으로 돌아가면 배우와 하늘이 제자리로 돌아온다
+ *   - 폰 배치: 네 가지 화면 크기에서 손가락 조작이 서로 겹치거나 화면 밖으로 나가지 않는다
  * 사용법: node scripts/smoke-pilot.mjs [출력폴더]
  */
 import { chromium } from 'playwright';
@@ -234,6 +235,54 @@ if (back.legionAlive !== 0) failures.push('단편으로 돌아왔는데 기계�
 if (!back.swordHidden) failures.push('단편에서 칼이 그대로 매달려 있다');
 if (back.citizens === 0) failures.push('단편으로 돌아왔는데 시민이 보이지 않는다');
 await page.screenshot({ path: resolve(outDir, '05-back-to-film.png') });
+await page.close();       // 소프트웨어 렌더러에서 두 장면을 동시에 돌리지 않는다
+
+// ---- 폰 배치: 손가락 조작이 겹치거나 잘리지 않는다
+const PHONES = [[732, 340], [860, 400], [360, 596], [412, 760]];
+const phone = await (await browser.newContext({
+  viewport: { width: 732, height: 340 }, isMobile: true, hasTouch: true,
+})).newPage();
+phone.on('console', (m) => { if (m.type() === 'error') errors.push('phone console: ' + m.text()); });
+phone.on('pageerror', (e) => errors.push('phone pageerror: ' + e.message));
+await phone.goto('file://' + resolve(root, 'index.html'));
+await phone.waitForFunction(() => !!window.BRICK_STORY, null, { timeout: 60000 });
+/** 보이는 것들 중 화면 밖으로 나갔거나(OUT) 손가락에 작거나(SMALL) 서로 겹친 것(×)을 돌려준다 */
+const layoutFaults = (selectors) => phone.evaluate((list) => {
+  const boxes = [];
+  for (const sel of list) {
+    document.querySelectorAll(sel).forEach((node, i) => {
+      const r = node.getBoundingClientRect();
+      if (r.width && r.height) boxes.push({ name: sel + '#' + i, tag: node.tagName, r });
+    });
+  }
+  const out = [];
+  for (const { name, tag, r } of boxes) {
+    if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) out.push('OUT ' + name);
+    if (tag === 'BUTTON' && (r.width < 40 || r.height < 40)) out.push('SMALL ' + name);
+  }
+  boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => {
+    if (Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 1 &&
+        Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > 1) out.push(a.name + ' × ' + b.name);
+  }));
+  return { count: boxes.length, out };
+}, selectors);
+const eachPhone = async (label, selectors, atLeast) => {
+  for (const [width, height] of PHONES) {
+    await phone.setViewportSize({ width, height });
+    const found = await layoutFaults(selectors);
+    if (found.count < atLeast) failures.push(`폰 ${label} ${width}x${height}: 보여야 할 것이 없다 (${found.count}개)`);
+    if (found.out.length) failures.push(`폰 ${label} ${width}x${height}: ${found.out.join(', ')}`);
+  }
+};
+await eachPhone('첫 화면', ['#intro h1', '#btn-start', '#btn-start-play'], 3);
+await phone.locator('#btn-start').tap();
+await eachPhone('단편', ['#controls > button', '#chips', '#progress'], 7);
+await phone.locator('#btn-play-mode').tap();
+await phone.waitForFunction(() => document.querySelectorAll('.p-heart').length > 0, null, { timeout: 60000 });
+await eachPhone('조종', ['#p-top .p-panel', '#p-hearts', '#p-heat-wrap', '#p-sword-wrap', '#p-cross', '#p-keys',
+  '#p-toast', '#controls button', '#stick', '#pilot-buttons button'], 13);
+await phone.screenshot({ path: resolve(outDir, '06-phone-pilot.png') });
+await phone.close();
 
 await browser.close();
 
@@ -247,4 +296,4 @@ console.log(`조종 모드 스모크 통과: 웨이브 ${wave.wave}, 기관총 �
   `이동 ${walked.moved.toFixed(1)} 유닛, 수리 후 장갑 ${repaired}, ` +
   `큰 기계 hp ${boss ? boss.hp : 0}, ` +
   `기계 ${budget.enemies}대 동시 프레임 드로우콜 ${budget.calls}/${MAX_DRAWCALLS}, ` +
-  `삼각형 ${budget.triangles}/${MAX_TRIANGLES}`);
+  `삼각형 ${budget.triangles}/${MAX_TRIANGLES}, 폰 배치 ${PHONES.length}종 겹침 0`);

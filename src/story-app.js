@@ -117,12 +117,12 @@
   };
   App.prototype.setReduceMotion = function (on) {
     this.story.reduceMotion = on;
-    this._reduceBtn.textContent = on ? '🐢 모션 줄이기 · 켬' : '🐢 모션 줄이기 · 끔';
+    this._reduceBtn.textContent = L.isTouch ? '🐢 덜 흔들기' : on ? '🐢 모션 줄이기 · 켬' : '🐢 모션 줄이기 · 끔';
     this._reduceBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
   };
   App.prototype.setSubtitles = function (on) {
     this.subtitles = on;
-    this._subBtn.textContent = on ? '💬 자막 · 켬' : '💬 자막 · 끔';
+    this._subBtn.textContent = L.isTouch ? '💬 자막' : on ? '💬 자막 · 켬' : '💬 자막 · 끔';
     this._subBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
     this._caption.classList.toggle('off', !on);
   };
@@ -148,7 +148,7 @@
     this.pilot.exit();
     this.mode = 'film';
     document.body.classList.remove('mode-pilot');
-    this._playMode.textContent = '🕹️ 86호기 조종하기';
+    this._playMode.textContent = L.isTouch ? '🕹️ 조종하기' : '🕹️ 86호기 조종하기';
     if (document.exitPointerLock) document.exitPointerLock();
     // 단편은 처음 컷 구도로 돌아간다(배우도 그 컷 자리로 다시 선다)
     this.story.reset();
@@ -191,7 +191,18 @@
     this.renderer.render(this.scene, this.camera);
   };
 
+  /** 폰의 컷 칩은 한 줄 띠다 — 지금 컷을 밝히고 그 자리로 넘겨 준다 */
+  App.prototype._markChip = function () {
+    const now = this.story.shotIndex;
+    if (!L.isTouch || now === this._chipNow) return;
+    this._chipNow = now;
+    const strip = el('chips'), list = strip.children;
+    for (let i = 0; i < list.length; i++) list[i].classList.toggle('now', i === now);
+    if (list[now]) strip.scrollLeft = list[now].offsetLeft - strip.offsetLeft - 30;
+  };
+
   App.prototype._syncCaption = function () {
+    this._markChip();
     if (this._caption.textContent !== this.story.caption) {
       this._caption.textContent = this.story.caption;
       // 자막이 바뀔 때 짧게 떠오르는 페이드 — 반복 점멸이 아니라 한 번씩만

@@ -32,6 +32,7 @@
 | `story-app.js` | 재생기 + 1화 ↔ 조종 모드 전환 (지휘자) |
 | `legion.js` | 스크랩 군단 유닛 풀·추격·웨이브 |
 | `pilot.js` / `pilot-hud.js` | 조종 규칙 / HUD DOM |
+| `touch-mode.js` / `touch.css` | 손가락 기기 판정(`L.isTouch`) / 폰 배치 — 컴퓨터 화면(`style.css`)과 섞지 않는다 |
 | `input.js` · `audio.js` · `storage.js` · `rng.js` | 입력·소리·저장·난수 |
 
 - 새 파일은 `index.html` 의 `<script>` 순서에 넣는다(의존 파일이 먼저). 게이트가 순서를 검사한다.

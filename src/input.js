@@ -88,8 +88,7 @@
 
   Input.prototype._bindTouch = function () {
     const self = this;
-    const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
-    if (!isTouch) return;
+    if (!L.isTouch) return;
     this.touchMode = true;
 
     // ---- 왼쪽 조이스틱

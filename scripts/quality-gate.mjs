@@ -64,7 +64,7 @@ if (/\b(fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon)\b/u.test(runtimeC
 
 // 로드 순서(의존 파일이 먼저)
 const order = [
-  './vendor/three.min.js', './src/rounded-box.js', './src/bricks.js', './src/storage.js',
+  './src/touch-mode.js', './vendor/three.min.js', './src/rounded-box.js', './src/bricks.js', './src/storage.js',
   './src/minifig.js', './src/rng.js', './src/motion.js', './src/cel.js', './src/mech86.js',
   './src/mech-weapons.js', './src/story-set.js', './src/story-script.js', './src/story-acts.js',
   './src/story86.js', './src/legion.js', './src/audio.js', './src/input.js',

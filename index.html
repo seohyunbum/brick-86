@@ -7,6 +7,8 @@
 <meta name="description" content="브릭으로 만든 메카 단편 애니메이션과 86호기 1인칭 조종 전투 — 설치·인터넷 없이 index.html 더블클릭으로 실행" />
 <title>86 — 여든여섯 번째 새벽</title>
 <link rel="stylesheet" href="./src/style.css" />
+<link rel="stylesheet" href="./src/touch.css" />
+<script src="./src/touch-mode.js"></script>
 </head>
 <body>
 <div id="film">
@@ -62,10 +64,10 @@
   <div id="controls">
     <div id="progress"><div id="progress-fill"></div></div>
     <button id="btn-play">▶ 재생</button>
-    <button id="btn-restart">↺ 처음부터</button>
+    <button id="btn-restart">↺ 처음<span class="desk-only">부터</span></button>
     <button id="btn-reduce" aria-pressed="false">🐢 모션 줄이기 · 끔</button>
-    <button id="btn-subtitle" aria-pressed="true">💬 자막 · 켬</button>
-    <button id="btn-play-mode">🕹️ 86호기 조종하기</button>
+    <button id="btn-subtitle" aria-pressed="true">💬 자막<span class="desk-only"> · 켬</span></button>
+    <button id="btn-play-mode">🕹️ <span class="desk-only">86호기 </span>조종하기</button>
     <div id="chips"></div>
   </div>
 
@@ -73,14 +75,24 @@
     <div class="sheet">
       <p class="lead">B R I C K &nbsp; C I T Y &nbsp; 2 1 8 6</p>
       <h1>제1화 — 여든여섯 번째 새벽</h1>
-      <p>미래의 도시. 벽 바깥에서 낡은 기계 무리가 다가오고, 네 다리로 걷는 <b>86호기</b>가
+      <!-- 폰에서만 보이는 짧은 말과 손가락 설명 (touch.css) -->
+      <p class="touch-only">네 다리로 걷는 <b>86호기</b>가 낡은 기계들을 막으러 나간다.</p>
+      <p class="desk-only">미래의 도시. 벽 바깥에서 낡은 기계 무리가 다가오고, 네 다리로 걷는 <b>86호기</b>가
         아침을 지키러 나간다.<br />
         <b>▶ 1화 보기</b> 는 13컷 약 2분 46초짜리 셀 애니메이션 톤 에피소드이고,
         <b>🕹️ 바로 조종하기</b> 는 그 무대에서 직접 86호기를 모는 1인칭 전투다.</p>
-      <p class="keys"><b>Space</b> 재생·멈춤 · <b>R</b> 처음부터 · <b>← →</b> 5초 이동</p>
-      <button id="btn-start">▶ 1화 보기</button>
-      <button id="btn-start-play">🕹️ 바로 조종하기</button>
-      <p class="keys">조종 모드: 조종석에서 보는 1인칭이다. 칼과 기관총으로 스크랩 군단을 막는다 —
+      <p class="keys desk-only"><b>Space</b> 재생·멈춤 · <b>R</b> 처음부터 · <b>← →</b> 5초 이동</p>
+      <div class="go">
+        <button id="btn-start">▶ 1화 보기</button>
+        <button id="btn-start-play">🕹️ 바로 조종하기</button>
+      </div>
+      <ul class="touch-help touch-only">
+        <li><b>왼쪽 동그라미</b>걷기 · 몸 돌리기</li>
+        <li><b>화면 끌기</b>둘러보며 겨누기</li>
+        <li><b class="pic">🔫</b>누르고 있으면 기관총</li>
+        <li><b class="pic">🗡️</b>칼 휘두르기</li>
+      </ul>
+      <p class="keys desk-only">조종 모드: 조종석에서 보는 1인칭이다. 칼과 기관총으로 스크랩 군단을 막는다 —
         쓰러뜨려도 부서지는 건 브릭뿐이고, 하트가 다 닳아도 게임은 끝나지 않는다(수리하고 계속).</p>
       <p class="legal">블록 완구 미학으로 만든 오리지널 작품이며, 특정 완구사·애니메이션 제작사와
         아무 관계가 없고 후원·승인·보증을 받지 않았습니다. 등장하는 모든 형상은 이 저장소의 코드가

@@ -30,10 +30,7 @@
 
   PilotHUD.prototype.show = function (on) {
     this.root.classList.toggle('hidden', !on);
-    if (this.touch) {
-      const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
-      this.touch.classList.toggle('hidden', !(on && isTouch));
-    }
+    if (this.touch) this.touch.classList.toggle('hidden', !(on && L.isTouch));
     if (!on) {
       this.toastEl.textContent = '';
       this.toastEl.classList.remove('on');
